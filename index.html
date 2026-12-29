@@ -1,3 +1,316 @@
-<!DOCTYPE html>index.html</html>
-npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/ios
-npx cap init "İkili Ritim" "com.ikiliritim.app" --web-dir=www
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f5f7fa" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="İkili Ritim" />
+  <title>İkili Ritim</title>
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --card: #ffffff;
+      --text: #141820;
+      --muted: #5c6675;
+      --accent: #2563eb;
+      --accent-soft: #e8effe;
+      --border: #e3e8f0;
+      --ok: #16a34a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      background: rgba(245, 247, 250, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+    }
+    header h1 { font-size: 18px; margin: 0; }
+    .users { display: flex; gap: 6px; }
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    main { padding: 16px; max-width: 680px; margin: 0 auto; display: grid; gap: 12px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .card h2 { margin: 0 0 8px; font-size: 16px; }
+    .muted { color: var(--muted); font-size: 13px; margin: 0; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    input, select, button.btn {
+      font: inherit;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+    }
+    input, select { background: #fff; flex: 1; min-width: 110px; }
+    button.btn {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.btn.secondary {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: transparent;
+    }
+    .item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-top: 1px solid var(--border);
+      gap: 10px;
+    }
+    .item:first-child { border-top: 0; }
+    .badge {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .badge.done { background: #dcfce7; color: var(--ok); }
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      z-index: 20;
+    }
+    nav button {
+      background: none;
+      border: 0;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 4px;
+      cursor: pointer;
+    }
+    nav button.active { color: var(--accent); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>İkili Ritim</h1>
+    <div class="users">
+      <button class="pill active" id="u-cagri" onclick="setUser('Çağrı')">Çağrı</button>
+      <button class="pill" id="u-beyza" onclick="setUser('Beyza')">Beyza</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="tab-today">
+      <div class="card">
+        <h2 id="greeting">Bugünkü Plan — Çağrı</h2>
+        <p class="muted" id="partner-status">Partner durumu: Bekliyor</p>
+        <div class="row">
+          <button class="btn" onclick="completeToday()">Bugünü Tamamlandı İşaretle</button>
+          <button class="btn secondary" onclick="sendCheer()">Alkış Gönder 👏</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Hızlı Antrenman & Makine Kaydı</h2>
+        <div class="row">
+          <select id="ex-name">
+            <option>Koşu / Tempo</option>
+            <option>Lat Pulldown</option>
+            <option>Chest Press</option>
+            <option>Leg Press</option>
+            <option>Seated Cable Row</option>
+            <option>Isınma & Mobilite</option>
+            <option>Soğuma & Esneme</option>
+          </select>
+          <input id="ex-min" type="number" placeholder="Dakika" value="30" />
+          <input id="ex-kg" type="number" placeholder="Kg (ops.)" />
+        </div>
+        <div class="row">
+          <input id="ex-kcal" type="number" placeholder="Kalori (kcal)" value="240" />
+          <button class="btn" onclick="addWorkout()">Kaydet</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Son Kayıtlar</h2>
+        <div id="workout-list"></div>
+      </div>
+    </section>
+
+    <section id="tab-program" class="hidden">
+      <div class="card">
+        <h2>Haftalık Ritim</h2>
+        <p class="muted">Kendi programında esnek kal; yoğun günlerde mobilite veya esneme seç.</p>
+        <div id="week-list"></div>
+      </div>
+    </section>
+
+    <section id="tab-metrics" class="hidden">
+      <div class="card">
+        <h2>Vücut Ölçüleri & Gelişim</h2>
+        <div class="row">
+          <input id="m-height" type="number" placeholder="Boy (cm)" />
+          <input id="m-weight" type="number" step="0.1" placeholder="Kilo (kg)" />
+          <input id="m-waist" type="number" step="0.1" placeholder="Bel (cm)" />
+        </div>
+        <div class="row">
+          <button class="btn" onclick="saveMetrics()">Ölçüyü Kaydet</button>
+        </div>
+        <p class="muted" id="bmi-out" style="margin-top:10px;">Henüz ölçü girilmedi.</p>
+      </div>
+      <div class="card">
+        <h2>Ölçüm Geçmişi</h2>
+        <div id="metrics-list"></div>
+      </div>
+    </section>
+
+    <section id="tab-settings" class="hidden">
+      <div class="card">
+        <h2>Eşleşme & Oda Notu</h2>
+        <p class="muted">Bu sürüm tarayıcı hafızasında çalışır. İki cihaz arasında ortak not/kod için aşağıyı kullanabilirsin.</p>
+        <div class="row">
+          <input id="room-code" placeholder="Ortak Oda Kodu (ör. RITIM-2026)" />
+          <button class="btn" onclick="saveRoom()">Kaydet</button>
+        </div>
+        <p class="muted" id="cheer-log" style="margin-top:10px;"></p>
+      </div>
+    </section>
+  </main>
+
+  <nav>
+    <button class="active" data-tab="today" onclick="openTab('today', this)">Bugün</button>
+    <button data-tab="program" onclick="openTab('program', this)">Program</button>
+    <button data-tab="metrics" onclick="openTab('metrics', this)">Gelişim</button>
+    <button data-tab="settings" onclick="openTab('settings', this)">Ayarlar</button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = 'ikili_ritim_v1';
+    const state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
+      user: 'Çağrı',
+      room: '',
+      done: { 'Çağrı': false, 'Beyza': false },
+      lastCheer: '',
+      workouts: [],
+      metrics: []
+    };
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      render();
+    }
+    function setUser(u) { state.user = u; save(); }
+    function openTab(name, btn) {
+      ['today','program','metrics','settings'].forEach(t =>
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== name)
+      );
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    function completeToday() { state.done[state.user] = true; save(); }
+    function sendCheer() {
+      const partner = state.user === 'Çağrı' ? 'Beyza' : 'Çağrı';
+      state.lastCheer = `${state.user} → ${partner}: Harika gidiyorsun! (${new Date().toLocaleTimeString('tr-TR', {hour:'2-digit',minute:'2-digit'})})`;
+      save();
+    }
+    function addWorkout() {
+      const name = document.getElementById('ex-name').value;
+      const min = Number(document.getElementById('ex-min').value || 0);
+      const kg = document.getElementById('ex-kg').value;
+      const kcal = Number(document.getElementById('ex-kcal').value || 0);
+      state.workouts.unshift({
+        user: state.user,
+        name,
+        min,
+        kg: kg ? `${kg} kg` : '',
+        kcal,
+        date: new Date().toLocaleDateString('tr-TR')
+      });
+      state.done[state.user] = true;
+      save();
+    }
+    function saveMetrics() {
+      const h = Number(document.getElementById('m-height').value);
+      const w = Number(document.getElementById('m-weight').value);
+      const waist = Number(document.getElementById('m-waist').value);
+      if (!w) return;
+      const bmi = h ? (w / ((h / 100) ** 2)).toFixed(1) : '-';
+      state.metrics.unshift({ user: state.user, h, w, waist, bmi, date: new Date().toLocaleDateString('tr-TR') });
+      save();
+    }
+    function saveRoom() {
+      state.room = document.getElementById('room-code').value.trim();
+      save();
+    }
+    function render() {
+      document.getElementById('u-cagri').classList.toggle('active', state.user === 'Çağrı');
+      document.getElementById('u-beyza').classList.toggle('active', state.user === 'Beyza');
+      const partner = state.user === 'Çağrı' ? 'Beyza' : 'Çağrı';
+      document.getElementById('greeting').textContent = `Bugünkü Plan — ${state.user}`;
+      document.getElementById('partner-status').textContent =
+        `${partner} durumu: ${state.done[partner] ? 'Tamamlandı ✅' : 'Bekliyor'} • Senin durumun: ${state.done[state.user] ? 'Tamamlandı ✅' : 'Bekliyor'}`;
+
+      document.getElementById('workout-list').innerHTML = state.workouts.length
+        ? state.workouts.slice(0, 12).map(w => `
+            <div class="item">
+              <div><strong>${w.user}</strong> · ${w.name}<div class="muted">${w.date} · ${w.min} dk ${w.kg ? '· ' + w.kg : ''}</div></div>
+              <span class="badge done">${w.kcal} kcal</span>
+            </div>`).join('')
+        : '<p class="muted">Henüz kayıt yok.</p>';
+
+      const days = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+      const plan = ['Koşu / Kardiyo', 'Üst Vücut Makine', 'Mobilite', 'Alt Vücut Makine', 'Tempo / Halı Saha', 'Doğa Yürüyüşü', 'Esneme & Dinlenme'];
+      document.getElementById('week-list').innerHTML = days.map((d, i) => `
+        <div class="item"><strong>${d}</strong><span class="badge">${plan[i]}</span></div>`).join('');
+
+      const lastM = state.metrics.find(m => m.user === state.user) || state.metrics[0];
+      document.getElementById('bmi-out').textContent = lastM
+        ? `Son ölçü (${lastM.user}): ${lastM.w} kg${lastM.waist ? `, bel ${lastM.waist} cm` : ''} · VKİ: ${lastM.bmi}`
+        : 'Henüz ölçü girilmedi.';
+      document.getElementById('metrics-list').innerHTML = state.metrics.slice(0, 10).map(m => `
+        <div class="item"><div><strong>${m.user}</strong> · ${m.date}</div><span class="badge">${m.w} kg · VKİ ${m.bmi}</span></div>`).join('');
+
+      document.getElementById('room-code').value = state.room || '';
+      document.getElementById('cheer-log').textContent =
+        `${state.room ? 'Oda: ' + state.room + ' • ' : ''}${state.lastCheer || 'Henüz alkış gönderilmedi.'}`;
+    }
+    render();
+  </script>
+</body>
+</html>
